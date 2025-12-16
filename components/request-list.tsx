@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo, useCallback, memo } from 'react'
 import { type Request, getRequests } from '@/lib/api'
 import Badge from '@/components/ui/badge'
 import Button from '@/components/ui/button'
-
+import { useToast } from './ui/toast'
 interface RequestListProps {
   requests: Request[]
   loading: boolean
@@ -27,6 +27,8 @@ const RequestList = memo(function RequestList({
   const [methodFilter, setMethodFilter] = useState<string>('')
   const [dateFilter, setDateFilter] = useState<string>('all')
   const [showFilters, setShowFilters] = useState(false)
+
+  const toast = useToast()
 
   useEffect(() => {
     setRequests(initialRequests)
@@ -64,7 +66,7 @@ const RequestList = memo(function RequestList({
       )
       setRequests(data.requests)
     } catch (error) {
-      console.error('Failed to filter requests:', error)
+      toast.error('Failed to filter requests')
     } finally {
       setLoading(false)
     }

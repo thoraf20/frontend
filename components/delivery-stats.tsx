@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { getDeliveryStats, getRuleDeliveryTimeline, type DeliveryStats, type TimelineEntry } from '@/lib/api'
-
+import { useToast } from './ui/toast'
 interface DeliveryStatsProps {
   slug: string
 }
@@ -14,6 +14,8 @@ export default function DeliveryStats({ slug }: DeliveryStatsProps) {
   const [selectedRule, setSelectedRule] = useState<string | null>(null)
   const [timeline, setTimeline] = useState<TimelineEntry[]>([])
   const [loadingTimeline, setLoadingTimeline] = useState(false)
+
+  const toast = useToast()
 
   useEffect(() => {
     loadStats()
@@ -31,7 +33,7 @@ export default function DeliveryStats({ slug }: DeliveryStatsProps) {
       const data = await getDeliveryStats(slug, timeRange)
       setStats(data)
     } catch (error) {
-      console.error('Failed to load delivery stats:', error)
+      toast.error('Failed to load delivery stats')
     } finally {
       setLoading(false)
     }
@@ -43,7 +45,7 @@ export default function DeliveryStats({ slug }: DeliveryStatsProps) {
       const data = await getRuleDeliveryTimeline(ruleId, 50)
       setTimeline(data)
     } catch (error) {
-      console.error('Failed to load timeline:', error)
+      toast.error('Failed to load timeline')
     } finally {
       setLoadingTimeline(false)
     }

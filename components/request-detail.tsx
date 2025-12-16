@@ -18,7 +18,7 @@ export default function RequestDetailView({
   onCompare,
 }: RequestDetailViewProps) {
   const [activeTab, setActiveTab] = useState<Tab>('headers')
-
+  const toast = useToast()
   function formatJSON(obj: any): string {
     try {
       return JSON.stringify(obj, null, 2)
@@ -89,7 +89,7 @@ export default function RequestDetailView({
       const data = await getReplays(request.id)
       setReplays(data)
     } catch (error) {
-      console.error('Failed to load replays:', error)
+      toast.error('Failed to load replays')
     } finally {
       setLoadingReplays(false)
     }
@@ -152,7 +152,7 @@ export default function RequestDetailView({
       const data = await getForwardAttempts(request.id)
       setForwardAttempts(data)
     } catch (error) {
-      console.error('Failed to load forward attempts:', error)
+      toast.error('Failed to load forward attempts')
     } finally {
       setLoadingForwardAttempts(false)
     }

@@ -6,7 +6,7 @@ import {
   updateEndpointSettings,
   type EndpointSettings,
 } from '@/lib/api'
-
+import { useToast } from './ui/toast'
 interface EndpointSettingsProps {
   slug: string
 }
@@ -21,6 +21,8 @@ export default function EndpointSettings({ slug }: EndpointSettingsProps) {
   const [rateLimitMin, setRateLimitMin] = useState<string>('')
   const [rateLimitHour, setRateLimitHour] = useState<string>('')
   const [rateLimitDay, setRateLimitDay] = useState<string>('')
+
+  const toast = useToast()
 
   useEffect(() => {
     loadSettings()

@@ -6,12 +6,13 @@ import {
   updateRetentionPolicy,
   type RetentionPolicy,
 } from '@/lib/api'
-
+import { useToast } from './ui/toast'
 interface RetentionPolicyProps {
   slug: string
 }
 
 export default function RetentionPolicy({ slug }: RetentionPolicyProps) {
+  const toast = useToast()
   const [policy, setPolicy] = useState<RetentionPolicy | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -35,7 +36,7 @@ export default function RetentionPolicy({ slug }: RetentionPolicyProps) {
       setArchiveEnabled(data.archive_enabled)
       setArchivePath(data.archive_path || '')
     } catch (error) {
-      console.error('Failed to load retention policy:', error)
+      toast.error('Failed to load retention policy')
     } finally {
       setLoading(false)
     }

@@ -18,10 +18,10 @@ interface TransformationsProps {
 
 export default function Transformations({ slug }: TransformationsProps) {
   const [transformations, setTransformations] = useState<Transformation[]>([])
+  const toast = useToast()
   const [loading, setLoading] = useState(false)
   const [showCreateDialog, setShowCreateDialog] = useState(false)
   const [editingTransform, setEditingTransform] = useState<Transformation | null>(null)
-  const toast = useToast()
 
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function Transformations({ slug }: TransformationsProps) {
       const data = await getTransformations(slug)
       setTransformations(data)
     } catch (error) {
-      console.error('Failed to load transformations:', error)
+      toast.error('Failed to load transformations')
     } finally {
       setLoading(false)
     }
@@ -184,6 +184,7 @@ interface TransformationDialogProps {
 }
 
 function TransformationDialog({ transform, onSave, onCancel }: TransformationDialogProps) {
+  const toast = useToast()
   const [name, setName] = useState(transform?.name || '')
   const [language, setLanguage] = useState<Transformation['language']>(transform?.language || 'jsonata')
   const [script, setScript] = useState(transform?.script || '')
@@ -233,7 +234,7 @@ function TransformationDialog({ transform, onSave, onCancel }: TransformationDia
       }
       onSave(transformData)
     } catch (error) {
-      console.error('Failed to save transformation:', error)
+      toast.error('Failed to save transformation')
     } finally {
       setSaving(false)
     }

@@ -9,12 +9,13 @@ import {
   type RequestTemplate,
   type CreateRequestTemplateRequest,
 } from '@/lib/api'
-
+import { useToast } from './ui/toast'
 interface RequestTemplatesProps {
   slug: string
 }
 
 export default function RequestTemplates({ slug }: RequestTemplatesProps) {
+  const toast = useToast()
   const [templates, setTemplates] = useState<RequestTemplate[]>([])
   const [loading, setLoading] = useState(false)
   const [showCreateDialog, setShowCreateDialog] = useState(false)
@@ -29,7 +30,7 @@ export default function RequestTemplates({ slug }: RequestTemplatesProps) {
       const data = await getRequestTemplates(slug)
       setTemplates(data)
     } catch (error) {
-      console.error('Failed to load templates:', error)
+      toast.error('Failed to load templates')
     } finally {
       setLoading(false)
     }
@@ -148,6 +149,7 @@ interface TemplateDialogProps {
 }
 
 function TemplateDialog({ onSave, onCancel }: TemplateDialogProps) {
+  const toast = useToast()
   const [name, setName] = useState('')
   const [method, setMethod] = useState('POST')
   const [url, setUrl] = useState('')
@@ -187,7 +189,7 @@ function TemplateDialog({ onSave, onCancel }: TemplateDialogProps) {
       }
       onSave(templateData)
     } catch (error) {
-      console.error('Failed to save template:', error)
+      toast.error('Failed to save template')
     } finally {
       setSaving(false)
     }
