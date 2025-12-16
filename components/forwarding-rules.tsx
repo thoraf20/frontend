@@ -190,7 +190,7 @@ function ForwardingRuleDialog({ rule, onSave, onCancel }: ForwardingRuleDialogPr
     e.preventDefault()
     
     if (!targetURL.trim()) {
-      toast.error('Target URL is required', { duration: 5000 })
+      toast.error('Target URL is required', 5000)
       return
     }
 

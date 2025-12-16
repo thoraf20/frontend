@@ -197,7 +197,7 @@ function TransformationDialog({ transform, onSave, onCancel }: TransformationDia
 
   async function handleTest() {
     if (!transform) {
-      toast.warning('Save the transformation first before testing', { duration: 5000 })
+      toast.warning('Save the transformation first before testing', 5000)
       return
     }
     setTesting(true)
@@ -205,7 +205,7 @@ function TransformationDialog({ transform, onSave, onCancel }: TransformationDia
       const result = await testTransformation(transform.id, testInput)
       setTestOutput(result.output || result.note || 'No output')
     } catch (error: any) {
-      toast.error(`Test failed: ${error.message}`, { duration: 5000 })
+      toast.error(`Test failed: ${error.message}`, 5000)
     } finally {
       setTesting(false)
     }
@@ -215,11 +215,11 @@ function TransformationDialog({ transform, onSave, onCancel }: TransformationDia
     e.preventDefault()
     
     if (!name.trim()) {
-      toast.error('Name is required', { duration: 5000 })
+      toast.error('Name is required', 5000)
       return
     }
     if (!script.trim()) {
-      toast.error('Script is required', { duration: 5000 })
+      toast.error('Script is required', 5000)
       return
     }
 
