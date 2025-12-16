@@ -200,7 +200,7 @@ function ForwardingRuleDialog({ rule, onSave, onCancel }: ForwardingRuleDialogPr
       try {
         parsedHeaders = JSON.parse(headers)
       } catch (error) {
-        toast.error('Invalid JSON in headers field', { duration: 5000 })
+        toast.error('Invalid JSON in headers field', 5000)
         return
       }
     }
