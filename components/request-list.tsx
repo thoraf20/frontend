@@ -5,12 +5,16 @@ import { type Request, getRequests } from '@/lib/api'
 import Badge from '@/components/ui/badge'
 import Button from '@/components/ui/button'
 import { useToast } from './ui/toast'
+import { Search, Filter, RefreshCw, Radio, HardDrive, Clock, FileText } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
 interface RequestListProps {
   requests: Request[]
   loading: boolean
   onRequestClick: (request: Request) => void
   onRefresh: () => void
   slug: string
+  selectedId?: string
 }
 
 const RequestList = memo(function RequestList({
@@ -19,6 +23,7 @@ const RequestList = memo(function RequestList({
   onRequestClick,
   onRefresh,
   slug,
+  selectedId,
 }: RequestListProps) {
   const [isLive, setIsLive] = useState(true)
   const [requests, setRequests] = useState(initialRequests)
@@ -115,43 +120,38 @@ const RequestList = memo(function RequestList({
 
   if (loading && filteredRequests.length === 0) {
     return (
-      <div className="p-12 text-center">
-        <div className="relative mx-auto w-12 h-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600"></div>
-        </div>
-        <p className="mt-4 text-gray-600 font-medium">Loading requests...</p>
+      <div className="p-12 text-center h-full flex flex-col items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-4 border-violet-200 border-t-violet-600 mb-4"></div>
+        <p className="text-slate-600 font-medium">Loading requests...</p>
       </div>
     )
   }
 
   if (filteredRequests.length === 0) {
     return (
-      <div className="p-12 text-center">
-        <svg className="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-        </svg>
-        <p className="text-gray-600 font-medium">No requests yet</p>
-        <p className="text-sm text-gray-400 mt-2">Send a webhook to the endpoint URL above</p>
+      <div className="p-12 text-center h-full flex flex-col items-center justify-center">
+        <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4">
+          <HardDrive className="w-8 h-8 text-slate-300" />
+        </div>
+        <p className="text-slate-600 font-medium">No requests yet</p>
+        <p className="text-sm text-slate-400 mt-2">Send a webhook to the endpoint URL above</p>
       </div>
     )
   }
 
   return (
-    <>
-    <div className="p-4 border-b border-gray-200">
-      <h2 className="text-lg font-semibold">Requests</h2>
-    </div>
-    <div className="flex flex-col h-full">
-      <div className="p-4 bg-gray-50 border-b border-gray-200">
-        <div className="flex items-center justify-between mb-3">
+    <div className="flex flex-col h-full bg-white/50">
+      <div className="p-3 border-b border-slate-100 bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+        <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <div
-              className={`w-2 h-2 rounded-full ${
-                isLive ? 'bg-green-500 animate-pulse' : 'bg-gray-400'
-              }`}
-            ></div>
-            <span className="text-sm text-gray-600">
-              {isLive ? 'Live' : 'Disconnected'}
+              className={cn(
+                "w-2 h-2 rounded-full",
+                isLive ? "bg-green-500 animate-pulse" : "bg-slate-400"
+              )}
+            />
+            <span className="text-xs font-medium text-slate-500">
+              {isLive ? 'Live Updates' : 'Disconnected'}
             </span>
           </div>
           <div className="flex gap-2">
@@ -159,38 +159,42 @@ const RequestList = memo(function RequestList({
               onClick={() => setShowFilters(!showFilters)}
               variant="ghost"
               size="sm"
+              className="h-8 text-xs"
             >
-              {showFilters ? 'Hide' : 'Show'} Filters
+              <Filter className="w-3 h-3 mr-1" />
+              {showFilters ? 'Hide' : 'Filter'}
             </Button>
             <Button
               onClick={onRefresh}
               variant="ghost"
               size="sm"
+              className="h-8 text-xs"
             >
-              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
+              <RefreshCw className="w-3 h-3 mr-1" />
               Refresh
             </Button>
           </div>
         </div>
 
         {showFilters && (
-          <div className="space-y-2">
+          <div className="space-y-2 animate-accordion-down">
             <div className="flex gap-2">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search in path, headers..."
-                className="flex-1 px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2 w-4 h-4 text-slate-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search..."
+                  className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                />
+              </div>
               <select
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-2 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
-                <option value="">All Methods</option>
+                <option value="">Method</option>
                 <option value="GET">GET</option>
                 <option value="POST">POST</option>
                 <option value="PUT">PUT</option>
@@ -200,12 +204,12 @@ const RequestList = memo(function RequestList({
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-2 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
               >
-                <option value="all">All Time</option>
+                <option value="all">Time</option>
                 <option value="today">Today</option>
-                <option value="week">Last 7 Days</option>
-                <option value="month">Last 30 Days</option>
+                <option value="week">Weeek</option>
+                <option value="month">Month</option>
               </select>
             </div>
             {(searchQuery || methodFilter || dateFilter !== 'all') && (
@@ -215,74 +219,79 @@ const RequestList = memo(function RequestList({
                   setMethodFilter('')
                   setDateFilter('all')
                 }}
-                className="text-xs text-gray-600 hover:text-gray-800"
+                className="text-xs text-violet-600 hover:text-violet-700 font-medium"
               >
-                Clear filters
+                Clear all filters
               </button>
             )}
           </div>
         )}
       </div>
 
-      <div className="divide-y divide-gray-100 max-h-[600px] overflow-y-auto flex-1">
-      {filteredRequests.map((request) => (
-        <RequestItem
-          key={request.id}
-          request={request}
-          onClick={() => onRequestClick(request)}
-        />
-      ))}
+      <div className="divide-y divide-slate-100 overflow-y-auto flex-1">
+        {filteredRequests.map((request) => (
+          <RequestItem
+            key={request.id}
+            request={request}
+            onClick={() => onRequestClick(request)}
+            isSelected={selectedId === request.id}
+          />
+        ))}
+      </div>
     </div>
-    </div>
-    </>
   )
 })
 
 const RequestItem = memo(function RequestItem({
   request,
-  onClick
-}: { 
+  onClick,
+  isSelected
+}: {
   request: Request
-  onClick: () => void 
+  onClick: () => void
+  isSelected?: boolean
 }) {
-  const methodColors: Record<string, string> = {
-    GET: 'bg-green-100 text-green-800',
-    POST: 'bg-blue-100 text-blue-800',
-    PUT: 'bg-yellow-100 text-yellow-800',
-    PATCH: 'bg-purple-100 text-purple-800',
-    DELETE: 'bg-red-100 text-red-800',
-  }
-
   return (
     <div
       onClick={onClick}
-      className="p-4 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 cursor-pointer transition-all duration-200 group border-l-4 border-transparent hover:border-blue-500"
+      className={cn(
+        "p-4 cursor-pointer transition-all duration-200 border-l-4 group",
+        isSelected
+          ? "bg-violet-50 border-violet-500 shadow-inner"
+          : "border-transparent hover:bg-slate-50 hover:border-slate-300"
+      )}
     >
       <div className="flex items-center justify-between mb-2">
-        <Badge 
+        <Badge
           variant={request.method === 'GET' ? 'success' : request.method === 'DELETE' ? 'error' : 'default'}
           size="sm"
+          className="shadow-sm"
         >
           {request.method}
         </Badge>
-        <span className="text-xs text-gray-500 font-medium">
+        <span className="text-xs text-slate-400 font-medium flex items-center gap-1">
+          <Clock className="w-3 h-3" />
           {new Date(request.received_at).toLocaleTimeString()}
         </span>
       </div>
+
       {request?.path && (
-        <p className="text-sm text-gray-700 font-mono mb-2 group-hover:text-gray-900 transition-colors">
+        <p className={cn(
+          "text-sm font-mono mb-2 transition-colors truncate",
+          isSelected ? "text-violet-900 font-medium" : "text-slate-600 group-hover:text-slate-900"
+        )}>
           {request.path}
         </p>
       )}
-      <div className="flex items-center gap-4 text-xs text-gray-500">
-        <span className="flex items-center gap-1">
-          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
-          </svg>
+
+      <div className="flex items-center gap-3 text-xs text-slate-500">
+        <span className="flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded">
+          <HardDrive className="w-3 h-3" />
           {formatBytes(request.body_size)}
         </span>
         {request.content_type && (
-          <span className="px-2 py-0.5 bg-gray-100 rounded text-gray-600">
+          <span className="flex items-center gap-1 bg-slate-100 px-1.5 py-0.5 rounded truncate max-w-[150px]">
+            <FileText className="w-3 h-3" />
             {request.content_type.split(';')[0]}
           </span>
         )}
@@ -300,4 +309,5 @@ function formatBytes(bytes: number): string {
 }
 
 export default RequestList
+
 

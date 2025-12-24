@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from 'react'
 import { useParams } from 'next/navigation'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   getEndpointBySlug,
   getRequests,
@@ -13,10 +14,27 @@ import {
 } from '@/lib/api'
 import RequestList from '@/components/request-list'
 import RequestDetailView from '@/components/request-detail'
-import Card from '@/components/ui/card'
-import Button from '@/components/ui/button'
-import Badge from '@/components/ui/badge'
+import { GlassCard } from '@/components/ui/glass-card'
+import { ModernButton } from '@/components/ui/modern-button'
 import { useToast } from '@/components/ui/toast'
+import { cn } from '@/lib/utils'
+import {
+  ArrowLeft,
+  Copy,
+  Settings,
+  Activity,
+  Send,
+  FileJson,
+  Clock,
+  ShieldCheck,
+  Check,
+  RefreshCw,
+  BarChart3,
+  Database,
+  Share2,
+  Code2,
+  Settings2
+} from 'lucide-react'
 
 // Lazy load heavy components
 const RequestComparison = lazy(() => import('@/components/request-comparison'))
@@ -28,25 +46,25 @@ const RetentionPolicy = lazy(() => import('@/components/retention-policy'))
 const RequestTemplates = lazy(() => import('@/components/request-templates'))
 const DeliveryStats = lazy(() => import('@/components/delivery-stats'))
 
+type Tab = 'requests' | 'analytics' | 'delivery' | 'templates' | 'retention' | 'settings'
+
 export default function EndpointPage() {
   const params = useParams()
   const slug = params.slug as string
 
   const [endpoint, setEndpoint] = useState<Endpoint | null>(null)
   const [requests, setRequests] = useState<Request[]>([])
-  const [selectedRequest, setSelectedRequest] = useState<RequestDetail | null>(
-    null
-  )
+  const [selectedRequest, setSelectedRequest] = useState<RequestDetail | null>(null)
   const [compareRequest, setCompareRequest] = useState<RequestDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
-  const [activeTab, setActiveTab] = useState<'requests' | 'analytics' | 'delivery' | 'settings' | 'templates' | 'retention'>('requests')
+  const [activeTab, setActiveTab] = useState<Tab>('requests')
+  const [copied, setCopied] = useState(false)
+
   const toast = useToast()
 
-  // Memoize endpoint URL
   const endpointURL = useMemo(() => slug ? getEndpointURL(slug) : '', [slug])
 
-  // Memoize load functions
   const loadEndpoint = useCallback(async () => {
     if (!slug) return
     try {
@@ -82,6 +100,8 @@ export default function EndpointPage() {
 
   const handleCopyURL = useCallback(() => {
     navigator.clipboard.writeText(endpointURL)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
     toast.success('URL copied to clipboard!')
   }, [endpointURL, toast])
 
@@ -94,249 +114,222 @@ export default function EndpointPage() {
 
   if (!endpoint) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-center animate-fade-in">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-200 border-t-blue-600 mx-auto"></div>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="h-8 w-8 bg-blue-600 rounded-full animate-pulse"></div>
-            </div>
-          </div>
-          <p className="mt-6 text-gray-700 font-medium text-lg">Loading endpoint...</p>
-          <p className="mt-2 text-gray-500 text-sm">Please wait while we fetch your data</p>
+      <div className="min-h-screen flex items-center justify-center bg-slate-50/50">
+        <div className="flex flex-col items-center">
+          <motion.div
+            animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="h-16 w-16 bg-violet-600/10 rounded-2xl mb-4 border border-violet-600/20"
+          />
+          <div className="h-4 w-32 bg-slate-200 rounded animate-pulse"></div>
         </div>
       </div>
     )
   }
 
+  const tabs: { id: Tab; label: string; icon: any }[] = [
+    { id: 'requests', label: 'Inspector', icon: Activity },
+    { id: 'analytics', label: 'Diagnostics', icon: BarChart3 },
+    { id: 'delivery', label: 'Outbound', icon: Share2 },
+    { id: 'templates', label: 'Templates', icon: FileJson },
+    { id: 'retention', label: 'Lifecycle', icon: Clock },
+    { id: 'settings', label: 'Configuration', icon: Settings2 },
+  ]
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="mb-6 animate-slide-up">
-          <a
-            href="/"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 text-sm mb-4 transition-colors group"
-          >
-            <svg className="w-4 h-4 mr-1 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to endpoints
-          </a>
-          <div className="flex items-center gap-3 mb-4">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">
-              {endpoint.name || endpoint.slug}
-            </h1>
-            <Badge variant="info" size="md">Active</Badge>
-          </div>
-          <Card variant="elevated" padding="md" className="mb-4">
-            <label className="text-sm font-semibold text-gray-700 block mb-3 flex items-center gap-2">
-              <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-              </svg>
-              Webhook URL
-            </label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={endpointURL}
-                readOnly
-                className="flex-1 px-4 py-2.5 bg-gray-50 border-2 border-gray-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-              />
-              <Button
+    <div className="min-h-screen bg-slate-50/30 pb-20">
+      {/* Header */}
+      <div className="sticky top-0 z-30 bg-white/70 backdrop-blur-xl border-b border-slate-200/50">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="py-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-center gap-5">
+              <a href="/" className="p-2.5 bg-white border border-slate-200 hover:border-violet-300 rounded-xl transition-all shadow-sm text-slate-500 hover:text-violet-600">
+                <ArrowLeft className="w-5 h-5" />
+              </a>
+              <div>
+                <h1 className="text-2xl font-black text-slate-900 flex items-center gap-3 tracking-tight">
+                  {endpoint.name || 'Untitled Endpoint'}
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest border border-emerald-100 flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Operational
+                  </span>
+                </h1>
+                <div className="flex items-center gap-2 text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
+                  {endpoint.slug}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center bg-slate-50 border border-slate-200/60 rounded-2xl p-1.5 group hover:border-violet-200 transition-colors max-w-xl w-full">
+              <div className="flex-1 px-4 py-1.5 font-mono text-[11px] font-bold text-slate-500 truncate min-w-0">
+                {endpointURL}
+              </div>
+              <ModernButton
+                size="sm"
+                variant="secondary"
                 onClick={handleCopyURL}
-                variant="primary"
-                size="md"
-                className="shrink-0"
+                className="h-9 px-4 shrink-0 rounded-xl bg-white shadow-sm border border-slate-200"
+                leftIcon={copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
               >
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                Copy
-              </Button>
+                {copied ? 'Copied' : 'Copy Endpoint'}
+              </ModernButton>
             </div>
-          </Card>
-        </div>
+          </div>
 
-        <div className="mb-6">
-          <div className="flex border-b-2 border-gray-200 overflow-x-auto scrollbar-hide">
-            {(['requests', 'analytics', 'delivery', 'templates', 'retention', 'settings'] as const).map((tab) => {
-              const icons: Record<typeof tab, string> = {
-                requests: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
-                analytics: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
-                delivery: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-                templates: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z',
-                retention: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
-                settings: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z',
-              }
-              const labels: Record<typeof tab, string> = {
-                requests: 'Requests',
-                analytics: 'Analytics',
-                delivery: 'Delivery',
-                templates: 'Templates',
-                retention: 'Retention',
-                settings: 'Settings',
-              }
-              const isActive = activeTab === tab
-              return (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-3 font-medium whitespace-nowrap flex items-center gap-2 transition-all duration-200 relative ${
-                    isActive
-                      ? 'text-blue-600'
-                      : 'text-gray-600 hover:text-gray-900'
-                  }`}
-                >
-                  <svg className={`w-5 h-5 ${isActive ? 'text-blue-600' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={icons[tab]} />
-                  </svg>
-                  <span>{labels[tab]}</span>
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full"></span>
-                  )}
-                </button>
-              )
-            })}
+          {/* Navigation Bar */}
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "relative px-6 py-4 text-[11px] font-black uppercase tracking-[0.15em] transition-all whitespace-nowrap flex items-center gap-2.5",
+                  activeTab === tab.id
+                    ? "text-violet-600"
+                    : "text-slate-400 hover:text-slate-600"
+                )}
+              >
+                <tab.icon className={cn("w-4 h-4", activeTab === tab.id ? "text-violet-600" : "text-slate-300")} />
+                {tab.label}
+                {activeTab === tab.id && (
+                  <motion.div
+                    layoutId="activeTabUnderline"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-violet-600 shadow-[0_-4px_10px_rgba(139,92,246,0.3)]"
+                  />
+                )}
+              </button>
+            ))}
           </div>
         </div>
-
-        {activeTab === 'requests' && (
-          <>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 animate-fade-in">
-              <Suspense fallback={<Card><div className="p-8 text-center">Loading...</div></Card>}>
-                <Card variant="elevated">
-                  <ForwardingRules slug={slug} />
-                </Card>
-              </Suspense>
-              <Suspense fallback={<Card><div className="p-8 text-center">Loading...</div></Card>}>
-                <Card variant="elevated">
-                  <Transformations slug={slug} />
-                </Card>
-              </Suspense>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-slide-up">
-              <Card variant="elevated" padding="none">
-                <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-                  <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    Requests
-                    <Badge variant="info" size="sm">{total}</Badge>
-                  </h2>
-                </div>
-                <RequestList
-                  requests={requests}
-                  loading={loading}
-                  onRequestClick={handleRequestClick}
-                  onRefresh={loadRequests}
-                  slug={slug}
-                />
-              </Card>
-
-              <Card variant="elevated" padding="none">
-                {selectedRequest ? (
-                  <RequestDetailView
-                    request={selectedRequest}
-                    onClose={() => {
-                      setSelectedRequest(null)
-                      setCompareRequest(null)
-                    }}
-                    onCompare={(req) => {
-                      setCompareRequest(req)
-                      setSelectedRequest(null)
-                    }}
-                  />
-                ) : (
-                  <div className="p-12 text-center text-gray-500">
-                    <svg className="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                    <p className="text-gray-600 font-medium">Select a request to view details</p>
-                    <p className="text-sm text-gray-400 mt-2">Click on any request from the list</p>
-                  </div>
-                )}
-              </Card>
-            </div>
-
-            {compareRequest && (
-              <Card variant="outlined" className="mt-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 animate-scale-in">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-blue-800 flex items-center gap-2">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
-                    </svg>
-                    <strong>Compare mode:</strong> Select another request to compare
-                  </p>
-                  <Button
-                    onClick={() => setCompareRequest(null)}
-                    variant="ghost"
-                    size="sm"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </Card>
-            )}
-
-            {compareRequest && selectedRequest && (
-              <Suspense fallback={<Card><div className="p-8 text-center">Loading comparison...</div></Card>}>
-                <RequestComparison
-                  request1={compareRequest}
-                  request2={selectedRequest}
-                  onClose={() => {
-                    setCompareRequest(null)
-                    setSelectedRequest(null)
-                  }}
-                />
-              </Suspense>
-            )}
-          </>
-        )}
-
-        {activeTab === 'analytics' && (
-          <Suspense fallback={<Card><div className="p-8 text-center">Loading analytics...</div></Card>}>
-            <Card variant="elevated" className="animate-fade-in">
-              <Analytics slug={slug} />
-            </Card>
-          </Suspense>
-        )}
-
-        {activeTab === 'delivery' && (
-          <Suspense fallback={<Card><div className="p-8 text-center">Loading delivery stats...</div></Card>}>
-            <Card variant="elevated" className="animate-fade-in">
-              <DeliveryStats slug={slug} />
-            </Card>
-          </Suspense>
-        )}
-
-        {activeTab === 'templates' && (
-          <Suspense fallback={<Card><div className="p-8 text-center">Loading templates...</div></Card>}>
-            <Card variant="elevated" className="animate-fade-in">
-              <RequestTemplates slug={slug} />
-            </Card>
-          </Suspense>
-        )}
-
-        {activeTab === 'retention' && (
-          <Suspense fallback={<Card><div className="p-8 text-center">Loading retention policy...</div></Card>}>
-            <Card variant="elevated" className="animate-fade-in">
-              <RetentionPolicy slug={slug} />
-            </Card>
-          </Suspense>
-        )}
-
-        {activeTab === 'settings' && (
-          <Suspense fallback={<Card><div className="p-8 text-center">Loading settings...</div></Card>}>
-            <Card variant="elevated" className="animate-fade-in">
-              <EndpointSettings slug={slug} />
-            </Card>
-          </Suspense>
-        )}
       </div>
+
+      <main className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <AnimatePresence mode="wait">
+          {activeTab === 'requests' && (
+            <motion.div
+              key="requests"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3, ease: 'circOut' }}
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <Suspense fallback={<div className="h-64 rounded-3xl bg-slate-100 animate-pulse" />}>
+                  <GlassCard className="p-0 flex flex-col overflow-hidden border-white/50 shadow-xl shadow-slate-200/50">
+                    <ForwardingRules slug={slug} />
+                  </GlassCard>
+                </Suspense>
+                <Suspense fallback={<div className="h-64 rounded-3xl bg-slate-100 animate-pulse" />}>
+                  <GlassCard className="p-0 flex flex-col overflow-hidden border-white/50 shadow-xl shadow-slate-200/50">
+                    <Transformations slug={slug} />
+                  </GlassCard>
+                </Suspense>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-[75vh] min-h-[600px]">
+                <GlassCard className="flex flex-col p-0 border-white/50 shadow-2xl shadow-slate-200/40">
+                  <div className="p-5 border-b border-slate-100/50 flex items-center justify-between bg-white/40 backdrop-blur-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-violet-600 text-white rounded-xl shadow-lg shadow-violet-200">
+                        <Activity className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <h3 className="font-black text-slate-900 text-sm flex items-center gap-2">
+                          Live Ingestion
+                          <span className="bg-slate-900 text-white px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider">
+                            {total} TOTAL
+                          </span>
+                        </h3>
+                      </div>
+                    </div>
+                    <ModernButton variant="glass" size="sm" onClick={loadRequests} isLoading={loading}>
+                      <RefreshCw className="w-4 h-4" />
+                    </ModernButton>
+                  </div>
+                  <div className="flex-1 overflow-hidden">
+                    <RequestList
+                      requests={requests}
+                      loading={loading}
+                      onRequestClick={handleRequestClick}
+                      onRefresh={loadRequests}
+                      slug={slug}
+                      selectedId={selectedRequest?.id}
+                    />
+                  </div>
+                </GlassCard>
+
+                <GlassCard className="flex flex-col p-0 overflow-hidden relative border-white/50 shadow-2xl shadow-slate-200/40">
+                  <AnimatePresence mode="wait">
+                    {selectedRequest ? (
+                      <motion.div
+                        key={selectedRequest.id}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        className="h-full"
+                      >
+                        <RequestDetailView
+                          request={selectedRequest}
+                          onClose={() => {
+                            setSelectedRequest(null)
+                            setCompareRequest(null)
+                          }}
+                          onCompare={(req) => {
+                            setCompareRequest(req)
+                            setSelectedRequest(null)
+                          }}
+                        />
+                      </motion.div>
+                    ) : (
+                      <div className="flex-1 flex flex-col items-center justify-center text-slate-400 p-8 text-center">
+                        <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mb-6 border border-slate-100 shadow-inner">
+                          <Activity className="w-10 h-10 opacity-10" />
+                        </div>
+                        <h4 className="text-slate-900 font-black uppercase text-xs tracking-widest mb-1">Investigation Required</h4>
+                        <p className="text-xs text-slate-400 font-medium">Select an entry from the list to begin payload introspection.</p>
+                      </div>
+                    )}
+                  </AnimatePresence>
+                </GlassCard>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab !== 'requests' && (
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, scale: 0.99, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.99, y: -10 }}
+              transition={{ duration: 0.3, ease: 'circOut' }}
+            >
+              <Suspense fallback={<div className="h-[60vh] rounded-3xl bg-slate-100 animate-pulse" />}>
+                <GlassCard className="p-0 overflow-hidden border-white/50 shadow-2xl shadow-slate-200/30">
+                  {activeTab === 'analytics' && <Analytics slug={slug} />}
+                  {activeTab === 'delivery' && <DeliveryStats slug={slug} />}
+                  {activeTab === 'templates' && <RequestTemplates slug={slug} />}
+                  {activeTab === 'retention' && <RetentionPolicy slug={slug} />}
+                  {activeTab === 'settings' && <EndpointSettings slug={slug} />}
+                </GlassCard>
+              </Suspense>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {compareRequest && selectedRequest && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
+            <Suspense fallback={<div className="h-96 w-full max-w-4xl bg-white rounded-3xl animate-pulse" />}>
+              <RequestComparison
+                request1={compareRequest}
+                request2={selectedRequest}
+                onClose={() => {
+                  setCompareRequest(null)
+                }}
+              />
+            </Suspense>
+          </div>
+        )}
+      </main>
     </div>
   )
 }
-

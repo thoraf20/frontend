@@ -10,6 +10,11 @@ import {
   type CreateRequestTemplateRequest,
 } from '@/lib/api'
 import { useToast } from './ui/toast'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Plus, Send, Trash2, X, Save, FileCode } from 'lucide-react'
+import { GlassCard } from '@/components/ui/glass-card'
+import { ModernButton } from '@/components/ui/modern-button'
+
 interface RequestTemplatesProps {
   slug: string
 }
@@ -22,6 +27,13 @@ export default function RequestTemplates({ slug }: RequestTemplatesProps) {
 
   useEffect(() => {
     loadTemplates()
+  }, [slug])
+
+  // Close dialog when component unmounts or slug changes
+  useEffect(() => {
+    return () => {
+      setShowCreateDialog(false)
+    }
   }, [slug])
 
   async function loadTemplates() {
@@ -78,67 +90,95 @@ export default function RequestTemplates({ slug }: RequestTemplatesProps) {
 
   return (
     <div>
-      <div className="p-4 border-b border-gray-200 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Request Templates</h2>
-        <button
+      <div className="p-4 border-b border-gray-200/50 flex items-center justify-between bg-white/30 backdrop-blur-sm">
+        <div className="flex items-center gap-2">
+          <FileCode className="w-5 h-5 text-violet-600" />
+          <h2 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-violet-900 to-slate-900">
+            Request Templates
+          </h2>
+        </div>
+        <ModernButton
+          size="sm"
           onClick={() => setShowCreateDialog(true)}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+          leftIcon={<Plus className="w-4 h-4" />}
         >
-          + Add Template
-        </button>
+          Add Template
+        </ModernButton>
       </div>
 
       {templates?.length === 0 ? (
-        <div className="p-8 text-center text-gray-500">
-          <p>No request templates configured.</p>
-          <p className="text-sm mt-2">Create templates to quickly send test requests.</p>
+        <div className="p-12 text-center text-slate-500">
+          <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
+            <FileCode className="w-8 h-8 text-slate-300" />
+          </div>
+          <p className="font-semibold text-slate-900">No request templates configured.</p>
+          <p className="text-sm mt-1">Create templates to quickly send test requests for debugging.</p>
         </div>
       ) : (
-        <div className="divide-y divide-gray-200">
+        <div className="grid grid-cols-1 gap-1 p-2">
           {templates?.map((template) => (
-            <div key={template.id} className="p-4 hover:bg-gray-50">
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded">
+            <div
+              key={template.id}
+              className="group p-4 hover:bg-violet-50/50 rounded-xl transition-all duration-300 border border-transparent hover:border-violet-100 relative overflow-hidden"
+            >
+              <div className="flex items-start justify-between relative z-10">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="px-2.5 py-1 bg-violet-600 text-white text-[10px] font-bold tracking-wider rounded-lg uppercase">
                       {template.method}
                     </span>
-                    <h3 className="font-semibold">{template.name}</h3>
+                    <h3 className="font-bold text-slate-900 truncate group-hover:text-violet-700 transition-colors">
+                      {template.name}
+                    </h3>
                   </div>
-                  <p className="font-mono text-sm text-gray-700 mb-1">{template.url}</p>
+                  <div className="flex items-center gap-2 text-slate-500 font-mono text-xs mb-2">
+                    <Send className="w-3.5 h-3.5" />
+                    <span className="truncate max-w-md">{template.url}</span>
+                  </div>
                   {template.description && (
-                    <p className="text-xs text-gray-500 mb-2">{template.description}</p>
+                    <p className="text-sm text-slate-600 mb-3 line-clamp-2 max-w-xl">
+                      {template.description}
+                    </p>
                   )}
-                  <div className="text-xs text-gray-500">
-                    Created: {new Date(template.created_at).toLocaleDateString()}
+                  <div className="flex items-center gap-4 text-[10px] text-slate-400 font-medium">
+                    <span className="flex items-center gap-1">
+                      Created: {new Date(template.created_at).toLocaleDateString()}
+                    </span>
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <button
+                <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <ModernButton
+                    variant="glass"
+                    size="sm"
                     onClick={() => handleSend(template)}
-                    className="px-3 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200"
+                    leftIcon={<Send className="w-3.5 h-3.5" />}
                   >
-                    Send
-                  </button>
-                  <button
+                    Test
+                  </ModernButton>
+                  <ModernButton
+                    variant="ghost"
+                    size="sm"
+                    className="text-pink-600 hover:bg-pink-50 hover:text-pink-700"
                     onClick={() => handleDelete(template.id)}
-                    className="px-3 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200"
                   >
-                    Delete
-                  </button>
+                    <Trash2 className="w-4 h-4" />
+                  </ModernButton>
                 </div>
               </div>
+              <div className="absolute top-0 right-0 h-full w-24 bg-gradient-to-l from-violet-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
             </div>
           ))}
         </div>
       )}
 
-      {showCreateDialog && (
-        <TemplateDialog
-          onSave={handleCreate}
-          onCancel={() => setShowCreateDialog(false)}
-        />
-      )}
+      <AnimatePresence>
+        {showCreateDialog && (
+          <TemplateDialog
+            onSave={handleCreate}
+            onCancel={() => setShowCreateDialog(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -157,6 +197,22 @@ function TemplateDialog({ onSave, onCancel }: TemplateDialogProps) {
   const [body, setBody] = useState('')
   const [description, setDescription] = useState('')
   const [saving, setSaving] = useState(false)
+
+  // Handle Escape key to close dialog
+  useEffect(() => {
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        onCancel()
+      }
+    }
+    document.addEventListener('keydown', handleEscape)
+    // Prevent body scroll when modal is open
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = 'unset'
+    }
+  }, [onCancel])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -196,116 +252,153 @@ function TemplateDialog({ onSave, onCancel }: TemplateDialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 shadow-xl max-h-[90vh] overflow-y-auto">
-        <h3 className="text-lg font-semibold mb-4">Create Request Template</h3>
+    <div className="fixed inset-0 flex items-center justify-center z-[100] p-4">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onCancel}
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-md"
+      />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Name *
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl z-[101]"
+      >
+        <GlassCard className="p-0 overflow-hidden shadow-2xl border-2 border-slate-200/60 rounded-3xl">
+          <div className="p-6 border-b border-slate-200/50 flex items-center justify-between bg-white/50">
+            <div className="flex items-center gap-2">
+              <div className="h-8 w-8 bg-violet-100 rounded-lg flex items-center justify-center text-violet-600">
+                <Plus className="w-5 h-5" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900">Create Request Template</h3>
+            </div>
+            <button
+              onClick={onCancel}
+              className="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="p-6 space-y-6 bg-white/30 backdrop-blur-md max-h-[70vh] overflow-y-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 ml-1">
+                  Template Name <span className="text-pink-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Test Production Sync"
+                  className="w-full px-4 py-2.5 bg-white/50 border-2 border-slate-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all placeholder:text-slate-400"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-slate-700 ml-1">
+                  HTTP Method <span className="text-pink-500">*</span>
+                </label>
+                <select
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value)}
+                  className="w-full px-4 py-2.5 bg-white/50 border-2 border-slate-200/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all cursor-pointer"
+                  required
+                >
+                  <option value="GET">GET</option>
+                  <option value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="PATCH">PATCH</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 ml-1">
+                Target URL <span className="text-pink-500">*</span>
               </label>
               <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Test Webhook"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://your-api.com/webhook"
+                className="w-full px-4 py-2.5 bg-white/50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all placeholder:text-slate-400 font-mono text-sm"
                 required
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Method *
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 ml-1">
+                Headers (JSON)
               </label>
-              <select
-                value={method}
-                onChange={(e) => setMethod(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              >
-                <option value="GET">GET</option>
-                <option value="POST">POST</option>
-                <option value="PUT">PUT</option>
-                <option value="PATCH">PATCH</option>
-                <option value="DELETE">DELETE</option>
-              </select>
+              <div className="relative group">
+                <textarea
+                  value={headers}
+                  onChange={(e) => setHeaders(e.target.value)}
+                  placeholder='{"Content-Type": "application/json"}'
+                  rows={3}
+                  className="w-full px-4 py-3 bg-slate-900 text-slate-100 border-2 border-slate-700/80 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500/50 transition-all font-mono text-sm placeholder:text-slate-600"
+                />
+                <div className="absolute top-3 right-3 text-slate-600 group-hover:text-slate-400 transition-colors pointer-events-none">
+                  {'{ }'}
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              URL *
-            </label>
-            <input
-              type="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com/webhook"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
-            />
-          </div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 ml-1">
+                Request Body
+              </label>
+              <textarea
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder='{"event": "test.ping", "data": {}}'
+                rows={5}
+                className="w-full px-4 py-3 bg-slate-900 text-slate-100 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/50 font-mono text-sm placeholder:text-slate-600"
+              />
+            </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Headers (JSON, optional)
-            </label>
-            <textarea
-              value={headers}
-              onChange={(e) => setHeaders(e.target.value)}
-              placeholder='{"Content-Type": "application/json", "Authorization": "Bearer token"}'
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
-            />
-          </div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-slate-700 ml-1">
+                Description
+              </label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Briefly describe what this template tests..."
+                className="w-full px-4 py-2.5 bg-white/50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all placeholder:text-slate-400"
+              />
+            </div>
+          </form>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Body (optional)
-            </label>
-            <textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder='{"key": "value"}'
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description (optional)
-            </label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Template description"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
-            >
-              {saving ? 'Saving...' : 'Save Template'}
-            </button>
-            <button
-              type="button"
+          <div className="p-6 border-t border-slate-200/50 bg-slate-50/50 flex gap-3">
+            <ModernButton
+              variant="secondary"
+              className="flex-1"
               onClick={onCancel}
-              className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+              leftIcon={<X className="w-4 h-4" />}
             >
               Cancel
-            </button>
+            </ModernButton>
+            <ModernButton
+              className="flex-1"
+              type="submit"
+              onClick={(e) => handleSubmit(e as any)}
+              isLoading={saving}
+              leftIcon={<Save className="w-4 h-4" />}
+            >
+              Save Template
+            </ModernButton>
           </div>
-        </form>
-      </div>
+        </GlassCard>
+      </motion.div>
     </div>
   )
 }
