@@ -92,16 +92,20 @@ export default function ForwardingRules({ slug }: ForwardingRulesProps) {
 
   if (loading && rules?.length === 0) {
     return (
-      <div className="p-12 text-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600 mx-auto"></div>
-        <p className="mt-4 text-slate-500 font-medium">Loading rules...</p>
+      <div className="p-8 sm:p-12 text-center h-full flex flex-col items-center justify-center">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          className="rounded-full h-10 w-10 border-4 border-violet-200 border-t-violet-600 mb-4"
+        />
+        <p className="text-slate-600 font-medium">Loading rules...</p>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col h-full bg-white/40">
-      <div className="p-4 border-b border-slate-200/50 flex items-center justify-between bg-white/30 backdrop-blur-sm">
+    <div className="flex flex-col h-full bg-white/40 relative">
+      <div className="p-4 border-b border-slate-200/80 flex items-center justify-between bg-white/50 backdrop-blur-sm relative z-[60] shadow-sm">
         <div className="flex items-center gap-2">
           <Share2 className="w-5 h-5 text-violet-600" />
           <h2 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-violet-900 to-slate-900">
@@ -117,21 +121,26 @@ export default function ForwardingRules({ slug }: ForwardingRulesProps) {
         </ModernButton>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto relative z-10">
         {rules?.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">
-            <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Globe className="w-8 h-8 text-slate-300" />
-            </div>
-            <p className="font-semibold text-slate-900">No forwarding rules configured.</p>
-            <p className="text-sm mt-1 max-w-xs mx-auto">Automatically forward incoming requests to your production or development APIs.</p>
+          <div className="p-8 sm:p-12 text-center text-slate-500 h-full flex flex-col items-center justify-center">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3 }}
+              className="h-20 w-20 bg-gradient-to-br from-violet-50 to-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-violet-100/50 shadow-sm"
+            >
+              <Globe className="w-10 h-10 text-violet-400" />
+            </motion.div>
+            <p className="font-semibold text-slate-900 text-lg mb-1">No forwarding rules configured.</p>
+            <p className="text-sm mt-1 max-w-xs mx-auto text-slate-600">Automatically forward incoming requests to your production or development APIs.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-1 p-2">
             {rules?.map((rule) => (
               <div
                 key={rule.id}
-                className="group p-4 hover:bg-violet-50/50 rounded-xl transition-all duration-300 border border-transparent hover:border-violet-100 relative overflow-hidden"
+                className="group p-4 hover:bg-violet-50/60 rounded-xl transition-all duration-200 border border-transparent hover:border-violet-200/80 hover:shadow-sm relative overflow-hidden"
               >
                 <div className="flex items-start justify-between relative z-10">
                   <div className="flex-1 min-w-0">
@@ -282,7 +291,7 @@ function ForwardingRuleDialog({ rule, onSave, onCancel }: ForwardingRuleDialogPr
   }
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-[100] p-4">
+    <div className="absolute inset-0 flex items-center justify-center z-40 p-4">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -296,7 +305,7 @@ function ForwardingRuleDialog({ rule, onSave, onCancel }: ForwardingRuleDialogPr
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl z-[101]"
+        className="relative w-full max-w-2xl z-[41]"
       >
         <GlassCard className="p-0 overflow-hidden shadow-2xl border-2 border-slate-200/60 rounded-3xl">
           <div className="p-6 border-b border-slate-200/50 flex items-center justify-between bg-white/50">
@@ -383,7 +392,7 @@ function ForwardingRuleDialog({ rule, onSave, onCancel }: ForwardingRuleDialogPr
               <p className="text-[10px] text-slate-500 ml-1">Add or override headers for the forwarded request.</p>
             </div>
 
-            <div className="flex items-center gap-3 p-3 bg-violet-50/50 rounded-xl border border-violet-100">
+            <div className="flex items-center gap-3 p-3 bg-violet-50/60 rounded-xl border border-violet-200/80 hover:bg-violet-50/80 transition-colors">
               <input
                 type="checkbox"
                 id="enabled"

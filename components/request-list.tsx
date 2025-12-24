@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useMemo, useCallback, memo } from 'react'
+import { motion } from 'framer-motion'
 import { type Request, getRequests } from '@/lib/api'
 import Badge from '@/components/ui/badge'
 import Button from '@/components/ui/button'
@@ -120,28 +121,38 @@ const RequestList = memo(function RequestList({
 
   if (loading && filteredRequests.length === 0) {
     return (
-      <div className="p-12 text-center h-full flex flex-col items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-violet-200 border-t-violet-600 mb-4"></div>
+      <div className="p-8 sm:p-12 text-center h-full flex flex-col items-center justify-center">
+        <motion.div
+          animate={{ rotate: 360 }}
+          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          className="rounded-full h-10 w-10 border-4 border-violet-200 border-t-violet-600 mb-4"
+        />
         <p className="text-slate-600 font-medium">Loading requests...</p>
+        <p className="text-xs text-slate-400 mt-1">Fetching webhook data</p>
       </div>
     )
   }
 
   if (filteredRequests.length === 0) {
     return (
-      <div className="p-12 text-center h-full flex flex-col items-center justify-center">
-        <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mb-4">
-          <HardDrive className="w-8 h-8 text-slate-300" />
-        </div>
-        <p className="text-slate-600 font-medium">No requests yet</p>
-        <p className="text-sm text-slate-400 mt-2">Send a webhook to the endpoint URL above</p>
+      <div className="p-8 sm:p-12 text-center h-full flex flex-col items-center justify-center">
+        <motion.div
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          className="w-20 h-20 bg-gradient-to-br from-violet-50 to-pink-50 rounded-2xl flex items-center justify-center mb-4 border border-violet-100/50 shadow-sm"
+        >
+          <HardDrive className="w-10 h-10 text-violet-400" />
+        </motion.div>
+        <p className="text-slate-700 font-semibold text-lg mb-1">No requests yet</p>
+        <p className="text-sm text-slate-500 max-w-xs">Send a webhook to the endpoint URL above to see it appear here</p>
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col h-full bg-white/50">
-      <div className="p-3 border-b border-slate-100 bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+    <div className="flex flex-col h-full bg-white/50 overflow-hidden">
+      <div className="p-3 border-b border-slate-200/80 bg-white/50 backdrop-blur-sm sticky top-0 z-10">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <div
@@ -186,13 +197,13 @@ const RequestList = memo(function RequestList({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search..."
-                  className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full pl-9 pr-3 py-1.5 text-sm bg-white/80 border border-slate-200/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all"
                 />
               </div>
               <select
                 value={methodFilter}
                 onChange={(e) => setMethodFilter(e.target.value)}
-                className="px-2 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="px-2 py-1.5 text-sm bg-white/80 border border-slate-200/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all cursor-pointer"
               >
                 <option value="">Method</option>
                 <option value="GET">GET</option>
@@ -204,7 +215,7 @@ const RequestList = memo(function RequestList({
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="px-2 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="px-2 py-1.5 text-sm bg-white/80 border border-slate-200/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all cursor-pointer"
               >
                 <option value="all">Time</option>
                 <option value="today">Today</option>
@@ -228,7 +239,7 @@ const RequestList = memo(function RequestList({
         )}
       </div>
 
-      <div className="divide-y divide-slate-100 overflow-y-auto flex-1">
+      <div className="divide-y divide-slate-200/50 overflow-y-auto flex-1 overflow-smooth scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
         {filteredRequests.map((request) => (
           <RequestItem
             key={request.id}
@@ -257,8 +268,8 @@ const RequestItem = memo(function RequestItem({
       className={cn(
         "p-4 cursor-pointer transition-all duration-200 border-l-4 group",
         isSelected
-          ? "bg-violet-50 border-violet-500 shadow-inner"
-          : "border-transparent hover:bg-slate-50 hover:border-slate-300"
+          ? "bg-violet-50/80 border-violet-500 shadow-sm"
+          : "border-transparent hover:bg-slate-50/80 hover:border-slate-300/80 hover:shadow-sm"
       )}
     >
       <div className="flex items-center justify-between mb-2">

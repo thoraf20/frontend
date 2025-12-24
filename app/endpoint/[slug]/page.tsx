@@ -139,7 +139,7 @@ export default function EndpointPage() {
   return (
     <div className="min-h-screen bg-slate-50/30 pb-20">
       {/* Header */}
-      <div className="sticky top-0 z-30 bg-white/70 backdrop-blur-xl border-b border-slate-200/50">
+      <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-200/80 shadow-sm">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-5">
@@ -160,7 +160,7 @@ export default function EndpointPage() {
               </div>
             </div>
 
-            <div className="flex items-center bg-slate-50 border border-slate-200/60 rounded-2xl p-1.5 group hover:border-violet-200 transition-colors max-w-xl w-full">
+            <div className="flex items-center bg-slate-50/80 border border-slate-200/80 rounded-2xl p-1.5 group hover:border-violet-300 hover:bg-white/80 transition-all duration-200 max-w-xl w-full">
               <div className="flex-1 px-4 py-1.5 font-mono text-[11px] font-bold text-slate-500 truncate min-w-0">
                 {endpointURL}
               </div>
@@ -215,20 +215,20 @@ export default function EndpointPage() {
             >
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
                 <Suspense fallback={<div className="h-64 rounded-3xl bg-slate-100 animate-pulse" />}>
-                  <GlassCard className="p-0 flex flex-col overflow-hidden border-white/50 shadow-xl shadow-slate-200/50">
+                  <GlassCard className="p-0 flex flex-col overflow-hidden border border-slate-200/60 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-shadow duration-300">
                     <ForwardingRules slug={slug} />
                   </GlassCard>
                 </Suspense>
                 <Suspense fallback={<div className="h-64 rounded-3xl bg-slate-100 animate-pulse" />}>
-                  <GlassCard className="p-0 flex flex-col overflow-hidden border-white/50 shadow-xl shadow-slate-200/50">
+                  <GlassCard className="p-0 flex flex-col overflow-hidden border border-slate-200/60 shadow-xl shadow-slate-200/50 hover:shadow-2xl transition-shadow duration-300">
                     <Transformations slug={slug} />
                   </GlassCard>
                 </Suspense>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 h-[75vh] min-h-[600px]">
-                <GlassCard className="flex flex-col p-0 border-white/50 shadow-2xl shadow-slate-200/40">
-                  <div className="p-5 border-b border-slate-100/50 flex items-center justify-between bg-white/40 backdrop-blur-sm">
+                <GlassCard className="flex flex-col p-0 border border-slate-200/60 shadow-2xl shadow-slate-200/40 hover:shadow-3xl transition-shadow duration-300">
+                  <div className="p-5 border-b border-slate-200/80 flex items-center justify-between bg-white/50 backdrop-blur-sm">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-violet-600 text-white rounded-xl shadow-lg shadow-violet-200">
                         <Activity className="w-4 h-4" />
@@ -258,7 +258,7 @@ export default function EndpointPage() {
                   </div>
                 </GlassCard>
 
-                <GlassCard className="flex flex-col p-0 overflow-hidden relative border-white/50 shadow-2xl shadow-slate-200/40">
+                <GlassCard className="flex flex-col p-0 overflow-hidden relative border border-slate-200/60 shadow-2xl shadow-slate-200/40 hover:shadow-3xl transition-shadow duration-300">
                   <AnimatePresence mode="wait">
                     {selectedRequest ? (
                       <motion.div
@@ -304,7 +304,7 @@ export default function EndpointPage() {
               transition={{ duration: 0.3, ease: 'circOut' }}
             >
               <Suspense fallback={<div className="h-[60vh] rounded-3xl bg-slate-100 animate-pulse" />}>
-                <GlassCard className="p-0 overflow-hidden border-white/50 shadow-2xl shadow-slate-200/30">
+                <GlassCard className="p-0 overflow-hidden border border-slate-200/60 shadow-2xl shadow-slate-200/30 hover:shadow-3xl transition-shadow duration-300">
                   {activeTab === 'analytics' && <Analytics slug={slug} />}
                   {activeTab === 'delivery' && <DeliveryStats slug={slug} />}
                   {activeTab === 'templates' && <RequestTemplates slug={slug} />}

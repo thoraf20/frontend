@@ -90,7 +90,7 @@ export default function RequestTemplates({ slug }: RequestTemplatesProps) {
 
   return (
     <div>
-      <div className="p-4 border-b border-gray-200/50 flex items-center justify-between bg-white/30 backdrop-blur-sm">
+      <div className="p-4 border-b border-slate-200/80 flex items-center justify-between bg-white/50 backdrop-blur-sm shadow-sm">
         <div className="flex items-center gap-2">
           <FileCode className="w-5 h-5 text-violet-600" />
           <h2 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-violet-900 to-slate-900">
@@ -107,19 +107,24 @@ export default function RequestTemplates({ slug }: RequestTemplatesProps) {
       </div>
 
       {templates?.length === 0 ? (
-        <div className="p-12 text-center text-slate-500">
-          <div className="h-16 w-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <FileCode className="w-8 h-8 text-slate-300" />
-          </div>
-          <p className="font-semibold text-slate-900">No request templates configured.</p>
-          <p className="text-sm mt-1">Create templates to quickly send test requests for debugging.</p>
+        <div className="p-8 sm:p-12 text-center text-slate-500 h-full flex flex-col items-center justify-center">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.3 }}
+            className="h-20 w-20 bg-gradient-to-br from-violet-50 to-pink-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-violet-100/50 shadow-sm"
+          >
+            <FileCode className="w-10 h-10 text-violet-400" />
+          </motion.div>
+          <p className="font-semibold text-slate-900 text-lg mb-1">No request templates configured.</p>
+          <p className="text-sm mt-1 max-w-xs mx-auto text-slate-600">Create templates to quickly send test requests for debugging.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-1 p-2">
+        <div className="grid grid-cols-1 gap-1 p-2 overflow-y-auto overflow-smooth scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent">
           {templates?.map((template) => (
             <div
               key={template.id}
-              className="group p-4 hover:bg-violet-50/50 rounded-xl transition-all duration-300 border border-transparent hover:border-violet-100 relative overflow-hidden"
+              className="group p-4 hover:bg-violet-50/60 rounded-xl transition-all duration-200 border border-transparent hover:border-violet-200/80 hover:shadow-sm relative overflow-hidden"
             >
               <div className="flex items-start justify-between relative z-10">
                 <div className="flex-1 min-w-0">

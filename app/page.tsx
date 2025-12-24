@@ -155,20 +155,20 @@ export default function Home() {
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-6 pt-12 pb-24">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16 sm:pb-24">
         <div className="text-center mb-16 relative">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-slate-900 mb-6">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 mb-4 sm:mb-6">
               Webhooks made <br />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-600 via-pink-600 to-violet-600 animate-aurora bg-[length:200%_auto]">
                 beautifully simple
               </span>
             </h1>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-10">
+            <p className="text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto mb-8 sm:mb-10 px-4">
               Capture, inspect, and debug webhooks in real-time with our modern,
               developer-friendly tools. No login required to get started.
             </p>
@@ -228,7 +228,7 @@ export default function Home() {
           </AnimatePresence>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 mt-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mt-16 sm:mt-24">
           {[
             { title: 'Real-time Capture', icon: Activity, desc: 'Watch webhooks arrive instantly with zero latency using Supabase Realtime.' },
             { title: 'Secure by Default', icon: Shield, desc: 'Every endpoint is generated with unique tokens. Your data is private and secure.' },
